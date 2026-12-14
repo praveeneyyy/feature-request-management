@@ -16,12 +16,16 @@ async function seedAdmin() {
   try {
     await connectDB();
 
-    const existing = await User.findOne({ email });
+    const existing = await User.findOne({ email }).select('+password');
     if (existing) {
-      if (existing.role !== 'ADMIN') {
+      const passwordMatches = await existing.comparePassword(password);
+      if (existing.role !== 'ADMIN' || !passwordMatches) {
         existing.role = 'ADMIN';
+        if (!passwordMatches) {
+          existing.password = password;
+        }
         await existing.save();
-        console.log('Updated existing account to ADMIN role.');
+        console.log('Synchronized existing account with configured ADMIN settings.');
       } else {
         console.log('Admin account already exists.');
       }

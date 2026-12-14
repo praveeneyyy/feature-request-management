@@ -61,9 +61,9 @@ export default function CreateRequest() {
   };
 
   return (
-    <div className="mx-auto max-w-[680px] space-y-6">
+    <div className="mx-auto max-w-[700px] space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight text-foreground">
+        <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground">
           New feature request
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -71,7 +71,7 @@ export default function CreateRequest() {
         </p>
       </div>
 
-      <div className="rounded-lg border border-border bg-surface p-6">
+      <div className="rounded-card border border-border bg-surface p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           {serverError && (
             <div

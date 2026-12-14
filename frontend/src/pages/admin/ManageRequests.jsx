@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronLeft,
@@ -39,8 +39,9 @@ import {
 
 export default function ManageRequests() {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(() => searchParams.get('status') || '');
   const [priority, setPriority] = useState('');
   const [category, setCategory] = useState('');
   const [visibility, setVisibility] = useState('');
@@ -278,7 +279,7 @@ export default function ManageRequests() {
                       key={req._id}
                       className="h-[54px] transition-colors hover:bg-elevated/40"
                     >
-                      <td className="px-4 font-mono text-xs text-muted-foreground">
+                      <td className="whitespace-nowrap px-4 font-mono text-xs text-muted-foreground">
                         FR-{req._id.slice(-6).toUpperCase()}
                       </td>
                       <td className="max-w-[240px] px-4">
@@ -317,7 +318,7 @@ export default function ManageRequests() {
                           {req.visibility}
                         </span>
                       </td>
-                      <td className="px-4 font-mono text-xs text-muted-foreground">
+                      <td className="whitespace-nowrap px-4 font-mono text-xs text-muted-foreground">
                         {formatDate(req.createdAt)}
                       </td>
                       <td className="px-4">

@@ -88,7 +88,7 @@ export default function AdminDashboard() {
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-foreground">
+          <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground sm:text-[32px]">
             Administrator overview
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -103,13 +103,36 @@ export default function AdminDashboard() {
         </Button>
       </div>
 
+      {/* Actionable Pending Triage Callout */}
+      {(sc.PENDING || 0) > 0 && (
+        <div className="flex flex-col justify-between gap-3 rounded-card border border-border bg-surface px-5 py-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" />
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {sc.PENDING} pending {sc.PENDING === 1 ? 'request' : 'requests'} awaiting review
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Triage incoming submissions to move them into review or update visibility.
+              </p>
+            </div>
+          </div>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/admin/requests?status=PENDING">
+              Review pending queue
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </div>
+      )}
+
       {/* Unified Metric Strips */}
-      <div className="overflow-hidden rounded-lg border border-border bg-surface divide-y divide-border">
+      <div className="overflow-hidden rounded-card border border-border bg-surface divide-y divide-border">
         <div className="grid grid-cols-2 divide-y divide-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           {primaryMetrics.map((m) => (
             <div key={m.label} className="px-5 py-4">
               <p className="text-xs font-medium text-muted-foreground">{m.label}</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+              <p className="mt-1.5 font-display text-[32px] leading-none font-semibold tracking-tight tabular-nums text-foreground">
                 {m.value}
               </p>
             </div>
@@ -209,9 +232,9 @@ export default function AdminDashboard() {
                   <Area
                     type="monotone"
                     dataKey="count"
-                    stroke="#315CDB"
-                    fill="#315CDB"
-                    fillOpacity={0.14}
+                    stroke="#3730A3"
+                    fill="#3730A3"
+                    fillOpacity={0.12}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -262,7 +285,7 @@ export default function AdminDashboard() {
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="count" fill="#315CDB" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="count" fill="#3730A3" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

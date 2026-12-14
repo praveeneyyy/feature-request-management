@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/common/Logo';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { ThemeSelector, ThemeToggle } from '@/components/common/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/utils/cn';
 import { toast } from 'sonner';
@@ -29,7 +29,7 @@ function getBreadcrumbs(pathname, isAdmin) {
     return [root, { label: 'Overview' }];
   }
   if (pathname === '/requests/new') {
-    return [root, { label: 'Requests', to: '/requests' }, { label: 'New Request' }];
+    return [root, { label: 'My Requests', to: '/requests' }, { label: 'New Request' }];
   }
   if (pathname === '/requests') {
     return [root, { label: 'My Requests' }];
@@ -81,7 +81,7 @@ export function AppLayout() {
   const SidebarContent = ({ mobile = false }) => (
     <div className="flex h-full flex-col justify-between">
       <div>
-        <div className="flex h-14 items-center justify-between border-b border-border px-4">
+        <div className="flex h-[60px] items-center justify-between px-4">
           <Logo
             to={isAdmin ? '/admin' : '/dashboard'}
             compact={!mobile && collapsed}
@@ -112,7 +112,15 @@ export function AppLayout() {
           )}
         </div>
 
-        <nav className="space-y-0.5 p-2.5" aria-label="Sidebar navigation">
+        {(mobile || !collapsed) && (
+          <div className="px-4 pb-2">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-subtle">
+              {isAdmin ? 'Admin Console' : 'Product Feedback'}
+            </span>
+          </div>
+        )}
+
+        <nav className="space-y-1 px-2.5" aria-label="Sidebar navigation">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -121,10 +129,10 @@ export function AppLayout() {
               onClick={() => mobile && setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors duration-150',
+                  'flex items-center gap-2.5 rounded-md px-3 py-2 text-[14px] transition-colors duration-150',
                   isActive
-                    ? 'bg-elevated font-medium text-foreground'
-                    : 'text-muted-foreground hover:bg-elevated/60 hover:text-foreground',
+                    ? 'bg-brand-subtle font-medium text-brand'
+                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
                   !mobile && collapsed && 'justify-center px-2'
                 )
               }
@@ -137,9 +145,13 @@ export function AppLayout() {
         </nav>
       </div>
 
-      <div className="border-t border-border p-2.5">
+      <div className="space-y-3 border-t border-border p-3">
+        {(mobile || !collapsed) && (
+          <ThemeSelector />
+        )}
+
         {(mobile || !collapsed) && user && (
-          <div className="mb-2 px-2.5 py-1.5">
+          <div className="rounded-md bg-secondary/70 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
               <p className="truncate text-xs font-medium text-foreground">
                 {user.name}
@@ -151,11 +163,12 @@ export function AppLayout() {
             <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
           </div>
         )}
+
         <button
           type="button"
           onClick={handleLogout}
           className={cn(
-            'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-elevated hover:text-foreground',
+            'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground',
             !mobile && collapsed && 'justify-center px-2'
           )}
           title={!mobile && collapsed ? 'Sign out' : undefined}
@@ -169,11 +182,11 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop Sidebar */}
+      {/* Desktop Sidebar (240px) */}
       <aside
         className={cn(
           'hidden shrink-0 border-r border-border bg-surface transition-all duration-150 lg:block',
-          collapsed ? 'w-[60px]' : 'w-[228px]'
+          collapsed ? 'w-[64px]' : 'w-[240px]'
         )}
       >
         <div className="sticky top-0 h-screen">
@@ -188,7 +201,7 @@ export function AppLayout() {
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           />
-          <aside className="fixed inset-y-0 left-0 z-50 w-[240px] border-r border-border bg-surface lg:hidden">
+          <aside className="fixed inset-y-0 left-0 z-50 w-[248px] border-r border-border bg-surface lg:hidden">
             <SidebarContent mobile />
           </aside>
         </>
@@ -196,7 +209,7 @@ export function AppLayout() {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-sm lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-sm lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <Button
               variant="ghost"
@@ -229,7 +242,7 @@ export function AppLayout() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <ThemeToggle />
             {!isAdmin && location.pathname !== '/requests/new' && (
               <Button
@@ -244,7 +257,7 @@ export function AppLayout() {
             <Link
               to="/profile"
               aria-label="Account profile"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-elevated text-xs font-medium text-foreground transition-colors hover:bg-border/50"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-xs font-medium text-foreground transition-colors hover:border-border-strong"
               title={user?.name}
             >
               {user?.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -252,7 +265,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
           <div className="mx-auto max-w-6xl">
             <Outlet />
           </div>

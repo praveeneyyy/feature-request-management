@@ -2,6 +2,13 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);
 
+function getSystemTheme() {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'light';
+}
+
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function') {
@@ -10,9 +17,11 @@ export function ThemeProvider({ children }) {
     return 'light';
   });
 
+  const resolvedTheme = theme === 'system' ? getSystemTheme() : theme;
+
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    if (resolvedTheme === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
@@ -20,6 +29,18 @@ export function ThemeProvider({ children }) {
     if (typeof window.localStorage?.setItem === 'function') {
       window.localStorage.setItem('ff_theme', theme);
     }
+  }, [theme, resolvedTheme]);
+
+  useEffect(() => {
+    if (theme !== 'system' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      const root = document.documentElement;
+      if (media.matches) root.classList.add('dark');
+      else root.classList.remove('dark');
+    };
+    media.addEventListener?.('change', onChange);
+    return () => media.removeEventListener?.('change', onChange);
   }, [theme]);
 
   const toggleTheme = () => {
@@ -27,7 +48,7 @@ export function ThemeProvider({ children }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -241,7 +241,7 @@ export default function MyRequests() {
                     key={req._id}
                     className="h-[52px] transition-colors hover:bg-elevated/40"
                   >
-                    <td className="px-4 font-mono text-xs text-muted-foreground">
+                    <td className="whitespace-nowrap px-4 font-mono text-xs text-muted-foreground">
                       FR-{req._id.slice(-6).toUpperCase()}
                     </td>
                     <td className="max-w-xs px-4 font-medium text-foreground">
@@ -261,7 +261,7 @@ export default function MyRequests() {
                     <td className="px-4">
                       <StatusBadge status={req.status} />
                     </td>
-                    <td className="px-4 font-mono text-xs text-muted-foreground">
+                    <td className="whitespace-nowrap px-4 font-mono text-xs text-muted-foreground">
                       {formatDate(req.createdAt)}
                     </td>
                     <td className="px-4 text-right">

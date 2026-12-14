@@ -25,9 +25,9 @@ export const STATUS_CONFIG = {
   },
   IN_PROGRESS: {
     label: 'In Progress',
-    badgeClass: 'bg-violet-500/10 text-violet-500 border-violet-500/20',
-    dotClass: 'bg-violet-500',
-    color: '#8B5CF6',
+    badgeClass: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20',
+    dotClass: 'bg-indigo-600 dark:bg-indigo-400',
+    color: '#3730A3',
   },
   COMPLETED: {
     label: 'Completed',

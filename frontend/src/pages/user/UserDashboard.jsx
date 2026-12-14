@@ -77,7 +77,7 @@ export default function UserDashboard() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-foreground">
+          <h1 className="font-display text-[28px] font-semibold tracking-tight text-foreground sm:text-[32px]">
             Welcome back, {user?.name?.split(' ')[0]}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -93,11 +93,11 @@ export default function UserDashboard() {
       </div>
 
       {/* Unified Metric Strip */}
-      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-card border border-border bg-surface sm:grid-cols-5 sm:divide-x sm:divide-y-0">
         {metrics.map((m) => (
           <div key={m.label} className="px-5 py-4">
             <p className="text-xs font-medium text-muted-foreground">{m.label}</p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+            <p className="mt-1.5 font-display text-[32px] leading-none font-semibold tracking-tight tabular-nums text-foreground">
               {m.value}
             </p>
           </div>

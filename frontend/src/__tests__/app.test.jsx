@@ -80,7 +80,7 @@ describe('FeatureFlow Frontend Tests', () => {
 
     await user.type(await screen.findByLabelText(/full name/i), 'Alice');
     await user.type(screen.getByLabelText(/email/i), 'alice@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'weak');
+    await user.type(screen.getByLabelText(/^password$/i), 'weak');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(
@@ -144,7 +144,7 @@ describe('FeatureFlow Frontend Tests', () => {
     renderWithProviders(<CreateRequest />);
 
     const titleInput = await screen.findByLabelText(/feature title/i);
-    const descInput = screen.getByLabelText(/detailed description/i);
+    const descInput = screen.getByLabelText(/^description$/i);
 
     await user.type(titleInput, 'Dark Mode');
     await user.type(descInput, 'Support a full dark mode across all dashboard views.');
@@ -201,9 +201,10 @@ describe('FeatureFlow Frontend Tests', () => {
     const user = userEvent.setup();
     renderWithProviders(<ManageRequests />);
 
-    expect(await screen.findByText('SSO Support')).toBeInTheDocument();
+    const items = await screen.findAllByText('SSO Support');
+    expect(items.length).toBeGreaterThan(0);
 
-    const select = screen.getByLabelText(/change status for sso support/i);
+    const select = screen.getAllByLabelText(/change status for sso support/i)[0];
     await user.selectOptions(select, 'UNDER_REVIEW');
 
     expect(

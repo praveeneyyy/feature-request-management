@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ChevronRight,
   LayoutDashboard,
-  PlusCircle,
+  Plus,
   ListTodo,
   ShieldCheck,
   User,
@@ -17,34 +17,64 @@ import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/common/Logo';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
 import { toast } from 'sonner';
+
+function getBreadcrumbs(pathname, isAdmin) {
+  const root = isAdmin
+    ? { label: 'Admin', to: '/admin' }
+    : { label: 'Workspace', to: '/dashboard' };
+
+  if (pathname === '/dashboard' || pathname === '/admin') {
+    return [root, { label: 'Overview' }];
+  }
+  if (pathname === '/requests/new') {
+    return [root, { label: 'Requests', to: '/requests' }, { label: 'New Request' }];
+  }
+  if (pathname === '/requests') {
+    return [root, { label: 'My Requests' }];
+  }
+  if (pathname.startsWith('/requests/')) {
+    return [root, { label: 'My Requests', to: '/requests' }, { label: 'Details' }];
+  }
+  if (pathname === '/admin/requests') {
+    return [root, { label: 'All Requests' }];
+  }
+  if (pathname.startsWith('/admin/requests/')) {
+    return [root, { label: 'All Requests', to: '/admin/requests' }, { label: 'Details' }];
+  }
+  if (pathname === '/profile') {
+    return [root, { label: 'Account' }];
+  }
+  return [root];
+}
 
 export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isAdmin = user?.role === 'ADMIN';
+  const breadcrumbs = getBreadcrumbs(location.pathname, isAdmin);
 
   const navItems = isAdmin
     ? [
-        { to: '/admin', label: 'Admin Overview', icon: LayoutDashboard, end: true },
-        { to: '/admin/requests', label: 'Manage Requests', icon: ShieldCheck },
-        { to: '/profile', label: 'Profile', icon: User },
+        { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+        { to: '/admin/requests', label: 'All Requests', icon: ShieldCheck },
+        { to: '/profile', label: 'Account', icon: User },
       ]
     : [
-        { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-        { to: '/requests/new', label: 'Submit Request', icon: PlusCircle },
+        { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
         { to: '/requests', label: 'My Requests', icon: ListTodo, end: true },
-        { to: '/profile', label: 'Profile', icon: User },
+        { to: '/requests/new', label: 'New Request', icon: Plus },
+        { to: '/profile', label: 'Account', icon: User },
       ];
 
   const handleLogout = async () => {
     await logout();
-    toast.success('Signed out successfully');
+    toast.success('Signed out');
     navigate('/login');
   };
 
@@ -71,7 +101,7 @@ export function AppLayout() {
               size="icon"
               onClick={() => setCollapsed((c) => !c)}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="hidden lg:inline-flex"
+              className="hidden h-7 w-7 lg:inline-flex"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -82,7 +112,7 @@ export function AppLayout() {
           )}
         </div>
 
-        <nav className="space-y-1 p-3" aria-label="Primary navigation">
+        <nav className="space-y-0.5 p-2.5" aria-label="Sidebar navigation">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -91,10 +121,10 @@ export function AppLayout() {
               onClick={() => mobile && setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors duration-150',
                   isActive
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-elevated hover:text-foreground',
+                    ? 'bg-elevated font-medium text-foreground'
+                    : 'text-muted-foreground hover:bg-elevated/60 hover:text-foreground',
                   !mobile && collapsed && 'justify-center px-2'
                 )
               }
@@ -107,32 +137,32 @@ export function AppLayout() {
         </nav>
       </div>
 
-      <div className="border-t border-border p-3">
+      <div className="border-t border-border p-2.5">
         {(mobile || !collapsed) && user && (
-          <div className="mb-3 rounded-md bg-elevated/60 px-3 py-2">
+          <div className="mb-2 px-2.5 py-1.5">
             <div className="flex items-center justify-between gap-2">
               <p className="truncate text-xs font-medium text-foreground">
                 {user.name}
               </p>
-              <Badge variant="outline" className="font-mono text-[10px] px-1.5 py-0">
+              <span className="font-mono text-[10px] uppercase text-muted-foreground">
                 {user.role}
-              </Badge>
+              </span>
             </div>
             <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
           </div>
         )}
-        <Button
-          variant="ghost"
+        <button
+          type="button"
           onClick={handleLogout}
           className={cn(
-            'w-full justify-start gap-3 text-muted-foreground hover:text-red-500',
+            'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-elevated hover:text-foreground',
             !mobile && collapsed && 'justify-center px-2'
           )}
-          title={!mobile && collapsed ? 'Log out' : undefined}
+          title={!mobile && collapsed ? 'Sign out' : undefined}
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          {(mobile || !collapsed) && <span>Log out</span>}
-        </Button>
+          {(mobile || !collapsed) && <span>Sign out</span>}
+        </button>
       </div>
     </div>
   );
@@ -142,8 +172,8 @@ export function AppLayout() {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden border-r border-border bg-surface transition-all duration-200 lg:block',
-          collapsed ? 'w-[68px]' : 'w-60'
+          'hidden shrink-0 border-r border-border bg-surface transition-all duration-150 lg:block',
+          collapsed ? 'w-[60px]' : 'w-[228px]'
         )}
       >
         <div className="sticky top-0 h-screen">
@@ -152,71 +182,80 @@ export function AppLayout() {
       </aside>
 
       {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
-            />
-            <motion.aside
-              initial={{ x: -260 }}
-              animate={{ x: 0 }}
-              exit={{ x: -260 }}
-              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-surface lg:hidden"
-            >
-              <SidebarContent mobile />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <>
+          <div
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          />
+          <aside className="fixed inset-y-0 left-0 z-50 w-[240px] border-r border-border bg-surface lg:hidden">
+            <SidebarContent mobile />
+          </aside>
+        </>
+      )}
 
-      {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/80 px-4 backdrop-blur-md lg:px-6">
-          <div className="flex items-center gap-3">
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-sm lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden"
+              className="h-8 w-8 lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </Button>
-            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-              {isAdmin ? 'Administrator Workspace' : 'Product Feedback Workspace'}
-            </span>
+
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
+              {breadcrumbs.map((crumb, idx) => (
+                <span key={idx} className="flex items-center gap-1.5">
+                  {idx > 0 && (
+                    <ChevronRight className="h-3.5 w-3.5 text-subtle" />
+                  )}
+                  {crumb.to ? (
+                    <Link
+                      to={crumb.to}
+                      className="text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {crumb.label}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-foreground">{crumb.label}</span>
+                  )}
+                </span>
+              ))}
+            </nav>
           </div>
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            {!isAdmin && (
+            {!isAdmin && location.pathname !== '/requests/new' && (
               <Button
                 size="sm"
                 onClick={() => navigate('/requests/new')}
                 className="hidden sm:inline-flex"
               >
-                <PlusCircle className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
                 New Request
               </Button>
             )}
+            <Link
+              to="/profile"
+              aria-label="Account profile"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-elevated text-xs font-medium text-foreground transition-colors hover:bg-border/50"
+              title={user?.name}
+            >
+              {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+            </Link>
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8">
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18 }}
-            className="mx-auto max-w-7xl"
-          >
+        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
+          <div className="mx-auto max-w-6xl">
             <Outlet />
-          </motion.div>
+          </div>
         </main>
       </div>
     </div>

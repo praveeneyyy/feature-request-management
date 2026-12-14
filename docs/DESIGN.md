@@ -1,17 +1,37 @@
 # Design System — FeatureFlow
 
 ## Visual Direction
-Inspired by Linear, Vercel, and Stripe: minimal, high-contrast, crisp borders, and clear visual hierarchy.
+Restrained, Swiss-inspired enterprise software aesthetic inspired by Linear, Vercel, Attio, and Stripe. Hierarchy comes from typography, 1px borders, alignment, and spacing rather than gradients, glows, or heavy shadows.
 
 ## Color Tokens
-- **Dark Theme**: Background `#09090B`, Surface `#111113`, Elevated `#18181B`, Border `#27272A`, Primary `#6366F1` (hover `#4F46E5`), Text Primary `#FAFAFA`, Text Secondary `#A1A1AA`.
-- **Light Theme**: Background `#F8FAFC`, Surface `#FFFFFF`, Elevated `#F1F5F9`, Border `#E2E8F0`, Primary `#4F46E5`, Text Primary `#0F172A`, Text Secondary `#64748B`.
+
+### Light Theme (Default)
+- Background: `#FAFAFA`
+- Primary Surface: `#FFFFFF`
+- Secondary Surface: `#F5F5F5`
+- Primary Text: `#171717`
+- Secondary Text: `#737373`
+- Muted Text: `#A3A3A3`
+- Borders: `#E5E5E5`
+- Primary Action: `#171717` (Text: `#FFFFFF`)
+- Accent: `#315CDB`
+
+### Dark Theme
+- Background: `#101010`
+- Primary Surface: `#171717`
+- Secondary Surface: `#1C1C1C`
+- Primary Text: `#F5F5F5`
+- Secondary Text: `#A3A3A3`
+- Muted Text: `#737373`
+- Borders: `#2B2B2B`
+- Primary Action: `#F5F5F5` (Text: `#171717`)
+- Accent: `#315CDB`
 
 ## Typography
-- **UI**: `Inter`
+- **Interface**: `Inter` (14px base body, 26px page titles, 13–14px table rows)
 - **Technical Metadata / IDs / Dates**: `Geist Mono`
 
 ## Accessibility & Motion
 - Visible focus rings (`:focus-visible`) on all interactive elements.
-- `prefers-reduced-motion` media query disables non-essential transitions.
-- Semantic status badges with both color and text labels.
+- `prefers-reduced-motion` disables non-essential transitions.
+- Statuses pair a semantic colored dot with readable text (`StatusBadge`).

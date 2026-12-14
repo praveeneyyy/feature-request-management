@@ -1,33 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  CheckCircle2,
-  Clock,
-  Layers,
-  PlusCircle,
-  RefreshCw,
-  ThumbsUp,
-  XCircle,
-  ArrowRight,
-} from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from 'recharts';
+import { ArrowRight, Plus, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { requestService } from '@/services/requestService';
 import { STATUS_CONFIG, formatDate, getCategoryLabel } from '@/utils/constants';
-import { StatCard } from '@/components/dashboard/StatCard';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { PriorityBadge } from '@/components/common/PriorityBadge';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function UserDashboard() {
@@ -35,19 +15,16 @@ export default function UserDashboard() {
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['my-requests-dashboard'],
-    queryFn: () => requestService.getMyRequests({ limit: 5, sortBy: 'createdAt', sortOrder: 'desc' }),
+    queryFn: () =>
+      requestService.getMyRequests({ limit: 5, sortBy: 'createdAt', sortOrder: 'desc' }),
   });
 
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-9 w-64" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
-          ))}
-        </div>
-        <Skeleton className="h-72 w-full" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-64 w-full" />
       </div>
     );
   }
@@ -78,149 +55,135 @@ export default function UserDashboard() {
   };
   const recentRequests = data?.requests || [];
 
-  const chartData = Object.entries(STATUS_CONFIG).map(([key, cfg]) => ({
-    name: cfg.label,
-    count: summary[key] || 0,
-    color: cfg.color,
-  }));
+  const metrics = [
+    { label: 'Total', value: summary.total },
+    { label: 'Pending', value: summary.PENDING },
+    { label: 'Approved', value: summary.APPROVED },
+    { label: 'Rejected', value: summary.REJECTED },
+    { label: 'Completed', value: summary.COMPLETED },
+  ];
+
+  const activeStatuses = Object.entries(STATUS_CONFIG)
+    .map(([key, cfg]) => ({
+      key,
+      label: cfg.label,
+      dotClass: cfg.dotClass,
+      count: summary[key] || 0,
+    }))
+    .filter((s) => s.count > 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[26px] font-semibold tracking-tight text-foreground">
             Welcome back, {user?.name?.split(' ')[0]}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Track your submitted feature requests and product feedback progress
+            Overview of your submitted feature requests and current progress.
           </p>
         </div>
         <Button asChild>
           <Link to="/requests/new">
-            <PlusCircle className="h-4 w-4" />
-            Submit Feature Request
+            <Plus className="h-4 w-4" />
+            Submit Request
           </Link>
         </Button>
       </div>
 
-      {/* KPI Metrics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard title="Total Requests" value={summary.total} icon={Layers} />
-        <StatCard
-          title="Pending"
-          value={summary.PENDING}
-          icon={Clock}
-          iconClassName="text-amber-500"
-        />
-        <StatCard
-          title="Approved"
-          value={summary.APPROVED}
-          icon={ThumbsUp}
-          iconClassName="text-emerald-500"
-        />
-        <StatCard
-          title="Rejected"
-          value={summary.REJECTED}
-          icon={XCircle}
-          iconClassName="text-red-500"
-        />
-        <StatCard
-          title="Completed"
-          value={summary.COMPLETED}
-          icon={CheckCircle2}
-          iconClassName="text-green-500"
-        />
+      {/* Unified Metric Strip */}
+      <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+        {metrics.map((m) => (
+          <div key={m.label} className="px-5 py-4">
+            <p className="text-xs font-medium text-muted-foreground">{m.label}</p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+              {m.value}
+            </p>
+          </div>
+        ))}
       </div>
 
       {summary.total === 0 ? (
         <EmptyState
           title="No feature requests yet"
-          description="Share your first idea to help shape the product roadmap."
+          description="Submit your first feature request to start tracking product updates."
           action={
             <Button asChild>
               <Link to="/requests/new">
-                <PlusCircle className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Submit Your First Request
               </Link>
             </Button>
           }
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-5">
-          {/* Status Distribution Chart */}
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Status Distribution</CardTitle>
-            </CardHeader>
-            <CardContent className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 11, fill: '#A1A1AA' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fontSize: 11, fill: '#A1A1AA' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#18181B',
-                      borderColor: '#27272A',
-                      borderRadius: '8px',
-                      color: '#FAFAFA',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                    {chartData.map((entry, idx) => (
-                      <Cell key={idx} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Recent Feature Requests */}
-          <Card className="lg:col-span-3">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Recent Submissions</CardTitle>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/requests">
-                  View all
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
-            </CardHeader>
-            <CardContent className="divide-y divide-border">
+        <div className="grid gap-8 lg:grid-cols-3">
+          {/* Recent Requests */}
+          <div className="lg:col-span-2">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-foreground">
+                Recent requests
+              </h2>
+              <Link
+                to="/requests"
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                View all
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="overflow-hidden rounded-lg border border-border bg-surface divide-y divide-border">
               {recentRequests.map((req) => (
                 <Link
                   key={req._id}
                   to={`/requests/${req._id}`}
-                  className="flex flex-col justify-between gap-2 py-3 transition-colors hover:bg-elevated/40 rounded-md px-2 -mx-2 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-2 px-4 py-3.5 transition-colors hover:bg-elevated/50 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {req.title}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        FR-{req._id.slice(-6).toUpperCase()}
+                      </span>
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {req.title}
+                      </p>
+                    </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {getCategoryLabel(req.category)} • {formatDate(req.createdAt)}
+                      {getCategoryLabel(req.category)} · {formatDate(req.createdAt)}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-4">
                     <PriorityBadge priority={req.priority} />
                     <StatusBadge status={req.status} />
                   </div>
                 </Link>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+
+          {/* Restrained Status Breakdown */}
+          <div>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">
+              Status breakdown
+            </h2>
+            <div className="rounded-lg border border-border bg-surface divide-y divide-border">
+              {activeStatuses.map((item) => (
+                <div
+                  key={item.key}
+                  className="flex items-center justify-between px-4 py-3 text-sm"
+                >
+                  <span className="inline-flex items-center gap-2 text-foreground">
+                    <span className={`h-2 w-2 rounded-full ${item.dotClass}`} />
+                    {item.label}
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {item.count}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

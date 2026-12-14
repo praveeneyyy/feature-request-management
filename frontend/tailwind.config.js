@@ -6,28 +6,30 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['Geist Mono', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+        mono: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         background: 'var(--bg-background)',
         surface: 'var(--bg-surface)',
         elevated: 'var(--bg-elevated)',
         border: 'var(--border-color)',
+        accent: 'var(--color-accent)',
         primary: {
           DEFAULT: 'var(--color-primary)',
           hover: 'var(--color-primary-hover)',
-          foreground: '#FFFFFF',
+          foreground: 'var(--color-primary-fg)',
         },
         foreground: 'var(--text-primary)',
         muted: {
           DEFAULT: 'var(--bg-elevated)',
           foreground: 'var(--text-secondary)',
         },
+        subtle: 'var(--text-muted)',
       },
       borderRadius: {
-        lg: '0.625rem',
-        md: '0.5rem',
-        sm: '0.375rem',
+        lg: '8px',
+        md: '6px',
+        sm: '4px',
       },
     },
   },

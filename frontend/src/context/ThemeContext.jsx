@@ -5,9 +5,9 @@ const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function') {
-      return window.localStorage.getItem('ff_theme') || 'dark';
+      return window.localStorage.getItem('ff_theme') || 'light';
     }
-    return 'dark';
+    return 'light';
   });
 
   useEffect(() => {

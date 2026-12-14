@@ -32,10 +32,10 @@ function csrfAndOriginGuard(req, _res, next) {
   const csrfCookie = req.cookies?.ff_csrf;
   const csrfHeader = req.headers['x-csrf-token'];
 
-  if (hasSessionCookie && csrfCookie) {
-    const isBrowserContext = Boolean(origin || req.headers['sec-fetch-site']);
+  if (hasSessionCookie) {
+    const isBrowserContext = Boolean(origin || req.headers.referer || req.headers['sec-fetch-site']);
     if (isBrowserContext || csrfHeader !== undefined) {
-      if (!csrfHeader || csrfHeader !== csrfCookie) {
+      if (!csrfCookie || !csrfHeader || csrfHeader !== csrfCookie) {
         return next(new ApiError(403, 'INVALID_CSRF_TOKEN', 'Invalid or missing CSRF token.'));
       }
     }

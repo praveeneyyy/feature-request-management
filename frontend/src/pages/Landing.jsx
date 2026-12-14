@@ -1,13 +1,5 @@
 import { Link, Navigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  CheckCircle2,
-  GitPullRequest,
-  Layers,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from '@/components/common/Logo';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
@@ -15,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { PriorityBadge } from '@/components/common/PriorityBadge';
 
-const PREVIEW_ITEMS = [
+const PREVIEW_ROWS = [
   {
     id: 'FR-104',
     title: 'Keyboard-first command palette',
@@ -32,7 +24,7 @@ const PREVIEW_ITEMS = [
   },
   {
     id: 'FR-102',
-    title: 'Webhook notifications for status updates',
+    title: 'Webhook notifications for status transitions',
     category: 'Integration',
     priority: 'MEDIUM',
     status: 'UNDER_REVIEW',
@@ -41,22 +33,22 @@ const PREVIEW_ITEMS = [
 
 const WORKFLOW_STEPS = [
   {
-    icon: Sparkles,
-    title: '1. Submit & Deduplicate',
+    step: '01',
+    title: 'Submit & Deduplicate',
     description:
-      'Users submit structured feature requests. Global Unicode and whitespace normalization prevents duplicate entries automatically.',
+      'Submit structured feature requests. Global Unicode and whitespace normalization prevents duplicate entries automatically.',
   },
   {
-    icon: Layers,
-    title: '2. Triage & Prioritize',
+    step: '02',
+    title: 'Triage & Govern',
     description:
-      'Administrators review incoming requests, assign remarks, control visibility, and transition items through a governed lifecycle.',
+      'Administrators review requests, record remarks, manage visibility, and enforce controlled lifecycle transitions.',
   },
   {
-    icon: CheckCircle2,
-    title: '3. Track to Delivery',
+    step: '03',
+    title: 'Track to Delivery',
     description:
-      'Every status transition is recorded in an immutable audit timeline so requesters always know what is shipping next.',
+      'Every status change is captured in a timestamped history log so requesters always have clear visibility.',
   },
 ];
 
@@ -69,132 +61,117 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      {/* Minimal Navigation */}
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Logo to="/" />
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" asChild>
-              <Link to="/login">Log in</Link>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/login">Sign in</Link>
             </Button>
-            <Button asChild>
-              <Link to="/register">Get Started</Link>
+            <Button size="sm" asChild>
+              <Link to="/register">Get started</Link>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 lg:pt-24">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-            <span>Enterprise Feature Request Governance</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Great products start with better feedback.
+      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Manage feature requests. Build better products.
           </h1>
-          <p className="mt-5 text-base text-muted-foreground sm:text-lg">
-            Submit, organize and manage feature requests through one intelligent,
-            streamlined workspace.
+          <p className="mt-4 text-base text-muted-foreground">
+            Submit, organize, and govern product feedback in one structured workspace with
+            automatic duplicate prevention and full lifecycle tracking.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button size="lg" asChild>
               <Link to="/register">
-                Create Free Account
+                Create account
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/login">Sign in to Workspace</Link>
+              <Link to="/login">Sign in</Link>
             </Button>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Dashboard Preview Built from Interface Components */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="mt-14 rounded-xl border border-border bg-surface p-4 shadow-2xl sm:p-6"
-        >
-          <div className="mb-4 flex items-center justify-between border-b border-border pb-4">
-            <div className="flex items-center gap-2.5">
-              <GitPullRequest className="h-4 w-4 text-primary" />
-              <span className="text-sm font-semibold">FeatureFlow Queue Preview</span>
-            </div>
-            <span className="font-mono text-xs text-muted-foreground">
-              Real-time Status Lifecycle
+        {/* Product Interface Preview */}
+        <div className="mt-14 overflow-hidden rounded-lg border border-border bg-surface">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <span className="text-xs font-medium text-foreground">
+              Request Queue
+            </span>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Sample Workspace View
             </span>
           </div>
-          <div className="divide-y divide-border">
-            {PREVIEW_ITEMS.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.id}
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{item.title}</p>
-                    <p className="text-xs text-muted-foreground">{item.category}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <PriorityBadge priority={item.priority} />
-                  <StatusBadge status={item.status} />
-                </div>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-elevated/60 text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">ID</th>
+                  <th className="px-4 py-2.5 font-medium">Title</th>
+                  <th className="px-4 py-2.5 font-medium">Category</th>
+                  <th className="px-4 py-2.5 font-medium">Priority</th>
+                  <th className="px-4 py-2.5 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {PREVIEW_ROWS.map((row) => (
+                  <tr key={row.id} className="h-12">
+                    <td className="px-4 font-mono text-xs text-muted-foreground">
+                      {row.id}
+                    </td>
+                    <td className="px-4 font-medium text-foreground">{row.title}</td>
+                    <td className="px-4 text-xs text-muted-foreground">
+                      {row.category}
+                    </td>
+                    <td className="px-4">
+                      <PriorityBadge priority={row.priority} />
+                    </td>
+                    <td className="px-4">
+                      <StatusBadge status={row.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </motion.div>
-      </section>
+        </div>
 
-      {/* Workflow Explanation */}
-      <section className="border-t border-border bg-surface/40 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-10 text-center">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Structured from submission to release
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Built with role-based access control, global duplicate prevention, and full auditability.
-            </p>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {WORKFLOW_STEPS.map((step) => (
-              <div
-                key={step.title}
-                className="rounded-lg border border-border bg-surface p-6"
-              >
-                <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
-                  <step.icon className="h-4 w-4" />
-                </div>
-                <h3 className="text-sm font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {step.description}
+        {/* Workflow */}
+        <section className="mt-16 border-t border-border pt-12">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            How it works
+          </h2>
+          <div className="mt-6 grid gap-8 md:grid-cols-3">
+            {WORKFLOW_STEPS.map((item) => (
+              <div key={item.step} className="space-y-2">
+                <span className="font-mono text-xs text-muted-foreground">
+                  {item.step}
+                </span>
+                <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
                 </p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <p>© {new Date().getFullYear()} FeatureFlow. Enterprise Feature Request Management.</p>
+      {/* Minimal Footer */}
+      <footer className="border-t border-border py-6">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
+          <span>FeatureFlow — Enterprise Feature Request Management</span>
           <div className="flex items-center gap-4">
             <Link to="/login" className="hover:text-foreground">
-              Login
+              Sign in
             </Link>
             <Link to="/register" className="hover:text-foreground">
               Register

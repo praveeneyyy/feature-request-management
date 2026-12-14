@@ -25,8 +25,6 @@ import { PriorityBadge } from '@/components/common/PriorityBadge';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -86,7 +84,7 @@ export default function ManageRequests() {
         remarks: remarks || undefined,
       }),
     onSuccess: () => {
-      toast.success('Status updated successfully');
+      toast.success('Status updated');
       setStatusModal({ open: false, request: null, nextStatus: '', remarks: '' });
       queryClient.invalidateQueries({ queryKey: ['admin-requests'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
@@ -98,7 +96,7 @@ export default function ManageRequests() {
     mutationFn: ({ id, nextVisibility }) =>
       requestService.updateVisibility(id, { visibility: nextVisibility }),
     onSuccess: () => {
-      toast.success('Visibility updated successfully');
+      toast.success('Visibility updated');
       setVisibilityModal({ open: false, request: null, nextVisibility: '' });
       queryClient.invalidateQueries({ queryKey: ['admin-requests'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
@@ -118,20 +116,24 @@ export default function ManageRequests() {
     setPage(1);
   };
 
+  const hasFilters = Boolean(search || status || priority || category || visibility);
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Manage Requests</h1>
+        <h1 className="text-[26px] font-semibold tracking-tight text-foreground">
+          All requests
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Review all user submissions, enforce lifecycle transitions, and control visibility
+          Review submissions, govern lifecycle transitions, and manage visibility.
         </p>
       </div>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid gap-3 md:grid-cols-6">
+      {/* Filter Bar */}
+      <div className="space-y-3 rounded-lg border border-border bg-surface p-3.5">
+        <div className="grid gap-2.5 md:grid-cols-6">
           <div className="relative md:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => {
@@ -151,9 +153,9 @@ export default function ManageRequests() {
               setPage(1);
             }}
             aria-label="Filter by status"
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
           >
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
               <option key={key} value={key}>
                 {cfg.label}
@@ -168,9 +170,9 @@ export default function ManageRequests() {
               setPage(1);
             }}
             aria-label="Filter by priority"
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
           >
-            <option value="">All Priorities</option>
+            <option value="">All priorities</option>
             {PRIORITIES.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
@@ -185,9 +187,9 @@ export default function ManageRequests() {
               setPage(1);
             }}
             aria-label="Filter by category"
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
           >
-            <option value="">All Categories</option>
+            <option value="">All categories</option>
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
@@ -202,31 +204,31 @@ export default function ManageRequests() {
               setPage(1);
             }}
             aria-label="Filter by visibility"
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
           >
-            <option value="">All Visibility</option>
+            <option value="">All visibility</option>
             <option value="VISIBLE">Visible</option>
             <option value="HIDDEN">Hidden</option>
           </select>
         </div>
 
-        <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
-          <span>{pagination.total} total request(s)</span>
-          {(search || status || priority || category || visibility) && (
+        <div className="flex items-center justify-between border-t border-border pt-2.5 text-xs text-muted-foreground">
+          <span className="tabular-nums">{pagination.total} request(s)</span>
+          {hasFilters && (
             <Button variant="ghost" size="sm" onClick={resetFilters}>
               Clear filters
             </Button>
           )}
         </div>
-      </Card>
+      </div>
 
-      {/* Table */}
+      {/* Table / Mobile Cards */}
       {isLoading ? (
-        <Card className="p-4 space-y-3">
+        <div className="space-y-2 rounded-lg border border-border bg-surface p-4">
           {[...Array(5)].map((_, i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}
-        </Card>
+        </div>
       ) : isError ? (
         <EmptyState
           title="Failed to load requests"
@@ -243,7 +245,7 @@ export default function ManageRequests() {
           title="No requests found"
           description="No feature requests match the current filters."
           action={
-            (search || status || priority || category || visibility) && (
+            hasFilters && (
               <Button variant="outline" onClick={resetFilters}>
                 Reset Filters
               </Button>
@@ -251,11 +253,12 @@ export default function ManageRequests() {
           }
         />
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-elevated/50 text-xs uppercase text-muted-foreground">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full text-left text-[13px]">
+              <thead className="border-b border-border bg-elevated/60 text-xs text-muted-foreground">
                 <tr>
+                  <th className="px-4 py-3 font-medium">ID</th>
                   <th className="px-4 py-3 font-medium">Request</th>
                   <th className="px-4 py-3 font-medium">Submitter</th>
                   <th className="px-4 py-3 font-medium">Priority</th>
@@ -273,49 +276,51 @@ export default function ManageRequests() {
                   return (
                     <tr
                       key={req._id}
-                      className="transition-colors hover:bg-elevated/30"
+                      className="h-[54px] transition-colors hover:bg-elevated/40"
                     >
-                      <td className="max-w-xs px-4 py-3.5">
+                      <td className="px-4 font-mono text-xs text-muted-foreground">
+                        FR-{req._id.slice(-6).toUpperCase()}
+                      </td>
+                      <td className="max-w-[240px] px-4">
                         <Link
                           to={`/admin/requests/${req._id}`}
-                          className="line-clamp-1 font-medium text-foreground hover:text-primary hover:underline"
+                          className="line-clamp-1 font-medium text-foreground hover:text-accent hover:underline"
                         >
                           {req.title}
                         </Link>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {getCategoryLabel(req.category)}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5">
-                        <p className="text-sm font-medium text-foreground">
+                      <td className="px-4">
+                        <p className="font-medium text-foreground">
                           {req.createdBy?.name || 'User'}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {req.createdBy?.email || ''}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4">
                         <PriorityBadge priority={req.priority} />
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4">
                         <StatusBadge status={req.status} />
                       </td>
-                      <td className="px-4 py-3.5">
-                        <Badge
-                          variant="outline"
-                          className={
+                      <td className="px-4">
+                        <span
+                          className={`font-mono text-[11px] ${
                             req.visibility === 'HIDDEN'
-                              ? 'border-amber-500/30 text-amber-500'
-                              : ''
-                          }
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-muted-foreground'
+                          }`}
                         >
                           {req.visibility}
-                        </Badge>
+                        </span>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
+                      <td className="px-4 font-mono text-xs text-muted-foreground">
                         {formatDate(req.createdAt)}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4">
                         <div className="flex items-center justify-end gap-1.5">
                           {allowedNext.length > 0 && (
                             <select
@@ -330,9 +335,9 @@ export default function ManageRequests() {
                                   remarks: '',
                                 });
                               }}
-                              className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground"
+                              className="h-8 rounded-md border border-border bg-surface px-2 text-xs text-foreground"
                             >
-                              <option value="">Update status...</option>
+                              <option value="">Status...</option>
                               {allowedNext.map((s) => (
                                 <option key={s} value={s}>
                                   → {STATUS_CONFIG[s]?.label || s}
@@ -343,6 +348,7 @@ export default function ManageRequests() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            className="h-8 w-8"
                             title={
                               req.visibility === 'VISIBLE'
                                 ? 'Hide request'
@@ -358,14 +364,17 @@ export default function ManageRequests() {
                             }
                           >
                             {req.visibility === 'VISIBLE' ? (
-                              <EyeOff className="h-4 w-4" />
+                              <EyeOff className="h-3.5 w-3.5" />
                             ) : (
-                              <Eye className="h-4 w-4" />
+                              <Eye className="h-3.5 w-3.5" />
                             )}
                           </Button>
-                          <Button variant="ghost" size="sm" asChild>
-                            <Link to={`/admin/requests/${req._id}`}>Details</Link>
-                          </Button>
+                          <Link
+                            to={`/admin/requests/${req._id}`}
+                            className="px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                          >
+                            Details
+                          </Link>
                         </div>
                       </td>
                     </tr>
@@ -375,9 +384,81 @@ export default function ManageRequests() {
             </table>
           </div>
 
+          {/* Mobile / Tablet Card Fallback */}
+          <div className="divide-y divide-border lg:hidden">
+            {requests.map((req) => {
+              const allowedNext = ALLOWED_STATUS_TRANSITIONS[req.status] || [];
+              const nextVis = req.visibility === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE';
+
+              return (
+                <div key={req._id} className="space-y-3 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      FR-{req._id.slice(-6).toUpperCase()} · {req.visibility}
+                    </span>
+                    <StatusBadge status={req.status} />
+                  </div>
+                  <div>
+                    <Link
+                      to={`/admin/requests/${req._id}`}
+                      className="text-sm font-medium text-foreground hover:underline"
+                    >
+                      {req.title}
+                    </Link>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {req.createdBy?.name} ({req.createdBy?.email}) ·{' '}
+                      {formatDate(req.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {allowedNext.length > 0 && (
+                      <select
+                        aria-label={`Change status for ${req.title}`}
+                        value=""
+                        onChange={(e) => {
+                          if (!e.target.value) return;
+                          setStatusModal({
+                            open: true,
+                            request: req,
+                            nextStatus: e.target.value,
+                            remarks: '',
+                          });
+                        }}
+                        className="h-8 rounded-md border border-border bg-surface px-2 text-xs text-foreground"
+                      >
+                        <option value="">Update status...</option>
+                        {allowedNext.map((s) => (
+                          <option key={s} value={s}>
+                            → {STATUS_CONFIG[s]?.label || s}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setVisibilityModal({
+                          open: true,
+                          request: req,
+                          nextVisibility: nextVis,
+                        })
+                      }
+                    >
+                      {req.visibility === 'VISIBLE' ? 'Hide' : 'Show'}
+                    </Button>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to={`/admin/requests/${req._id}`}>Details</Link>
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-between border-t border-border px-4 py-3">
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <div className="flex items-center gap-2">
@@ -402,7 +483,7 @@ export default function ManageRequests() {
               </div>
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {/* Status Confirmation Dialog */}
@@ -429,7 +510,7 @@ export default function ManageRequests() {
               onChange={(e) =>
                 setStatusModal((prev) => ({ ...prev, remarks: e.target.value }))
               }
-              placeholder="Provide feedback or release notes..."
+              placeholder="Provide context or release notes..."
             />
           </div>
           <DialogFooter>

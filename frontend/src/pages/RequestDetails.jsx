@@ -1,17 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  Eye,
-  EyeOff,
-  MessageSquare,
-  RefreshCw,
-  Tag,
-  User as UserIcon,
-} from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { requestService } from '@/services/requestService';
@@ -25,8 +15,6 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { PriorityBadge } from '@/components/common/PriorityBadge';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -96,10 +84,12 @@ export default function RequestDetails() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-56 w-full" />
-        <Skeleton className="h-44 w-full" />
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-40" />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Skeleton className="h-72 lg:col-span-2" />
+          <Skeleton className="h-72" />
+        </div>
       </div>
     );
   }
@@ -107,7 +97,7 @@ export default function RequestDetails() {
   if (isError) {
     return (
       <EmptyState
-        title={error?.status === 403 ? 'Access Forbidden' : 'Unable to load request'}
+        title={error?.status === 403 ? 'Access Denied' : 'Unable to load request'}
         description={error?.message || 'Could not retrieve feature request details.'}
         action={
           <div className="flex gap-2">
@@ -128,136 +118,173 @@ export default function RequestDetails() {
 
   const allowedNext = ALLOWED_STATUS_TRANSITIONS[request.status] || [];
   const nextVisibility = request.visibility === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE';
+  const shortId = `FR-${request._id.slice(-6).toUpperCase()}`;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
         <span className="font-mono text-xs text-muted-foreground">
-          ID: {request._id}
+          {shortId}
         </span>
       </div>
 
-      {/* Main Details Card */}
-      <Card>
-        <CardHeader className="space-y-3 border-b border-border">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={request.status} />
-              <PriorityBadge priority={request.priority} />
-              <Badge variant="secondary">
-                <Tag className="h-3 w-3" />
-                {getCategoryLabel(request.category)}
-              </Badge>
-              {isAdmin && (
-                <Badge
-                  variant="outline"
-                  className={
-                    request.visibility === 'HIDDEN'
-                      ? 'border-amber-500/30 text-amber-500'
-                      : ''
-                  }
-                >
-                  {request.visibility === 'HIDDEN' ? (
-                    <EyeOff className="h-3 w-3" />
-                  ) : (
-                    <Eye className="h-3 w-3" />
-                  )}
-                  {request.visibility}
-                </Badge>
-              )}
+      {/* Two-Column Issue-Detail Layout */}
+      <div className="grid gap-8 lg:grid-cols-3">
+        {/* Main Column */}
+        <div className="space-y-8 lg:col-span-2">
+          <div className="rounded-lg border border-border bg-surface p-6">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              {request.title}
+            </h1>
+            <div className="mt-5 border-t border-border pt-5">
+              <h2 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Description
+              </h2>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                {request.description}
+              </p>
             </div>
-          </div>
-          <CardTitle className="text-xl leading-snug">{request.title}</CardTitle>
-        </CardHeader>
 
-        <CardContent className="space-y-6 pt-5">
-          <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Description
-            </h4>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-              {request.description}
-            </p>
-          </div>
-
-          <div className="grid gap-4 rounded-lg border border-border bg-elevated/40 p-4 text-xs sm:grid-cols-3">
-            <div className="flex items-center gap-2">
-              <UserIcon className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-muted-foreground">Submitted By</p>
-                <p className="font-medium text-foreground">
-                  {request.createdBy?.name || 'User'}
-                </p>
-                {isAdmin && request.createdBy?.email && (
-                  <p className="text-[11px] text-muted-foreground">
-                    {request.createdBy.email}
-                  </p>
+            {/* Administrator Remarks */}
+            <div className="mt-6 border-t border-border pt-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Administrator remarks
+                </h2>
+                {isAdmin && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      setRemarksDialog({ open: true, remarks: request.adminRemarks || '' })
+                    }
+                  >
+                    Edit remarks
+                  </Button>
                 )}
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-muted-foreground">Created</p>
-                <p className="font-mono font-medium text-foreground">
-                  {formatDateTime(request.createdAt)}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-muted-foreground">Last Updated</p>
-                <p className="font-mono font-medium text-foreground">
-                  {formatDateTime(request.updatedAt)}
-                </p>
-              </div>
+              <p className="mt-2 text-sm text-foreground">
+                {request.adminRemarks ? (
+                  request.adminRemarks
+                ) : (
+                  <span className="text-muted-foreground">
+                    No administrator remarks recorded.
+                  </span>
+                )}
+              </p>
             </div>
           </div>
 
-          {/* Admin Remarks */}
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <MessageSquare className="h-3.5 w-3.5" />
-                Administrator Remarks
+          {/* Activity / Status History */}
+          <div className="rounded-lg border border-border bg-surface p-6">
+            <h2 className="mb-4 text-sm font-semibold text-foreground">
+              Activity history
+            </h2>
+            <ol className="relative space-y-5 border-l border-border pl-5">
+              {(request.statusHistory || []).map((entry, idx) => (
+                <li key={idx} className="relative">
+                  <span className="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-foreground" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {entry.fromStatus ? (
+                      <>
+                        <StatusBadge status={entry.fromStatus} />
+                        <span className="text-xs text-muted-foreground">→</span>
+                      </>
+                    ) : null}
+                    <StatusBadge status={entry.toStatus} />
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {formatDateTime(entry.changedAt)}
+                    </span>
+                  </div>
+                  {entry.remarks && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {entry.remarks}
+                    </p>
+                  )}
+                  {entry.changedBy?.name && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {entry.changedBy.name} · {entry.changedBy.role}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        {/* Secondary Metadata & Admin Controls Column */}
+        <div className="space-y-6">
+          <div className="rounded-lg border border-border bg-surface p-5">
+            <h2 className="mb-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Metadata
+            </h2>
+            <dl className="divide-y divide-border text-sm">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-muted-foreground">Status</dt>
+                <dd><StatusBadge status={request.status} /></dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-muted-foreground">Priority</dt>
+                <dd><PriorityBadge priority={request.priority} /></dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-muted-foreground">Category</dt>
+                <dd className="font-medium text-foreground">
+                  {getCategoryLabel(request.category)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-muted-foreground">Submitter</dt>
+                <dd className="text-right">
+                  <p className="font-medium text-foreground">
+                    {request.createdBy?.name || 'User'}
+                  </p>
+                  {isAdmin && request.createdBy?.email && (
+                    <p className="text-xs text-muted-foreground">
+                      {request.createdBy.email}
+                    </p>
+                  )}
+                </dd>
               </div>
               {isAdmin && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    setRemarksDialog({ open: true, remarks: request.adminRemarks || '' })
-                  }
-                >
-                  Edit Remarks
-                </Button>
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-muted-foreground">Visibility</dt>
+                  <dd className="font-mono text-xs text-foreground">
+                    {request.visibility}
+                  </dd>
+                </div>
               )}
-            </div>
-            <p className="mt-2 text-sm text-foreground">
-              {request.adminRemarks ? (
-                request.adminRemarks
-              ) : (
-                <span className="italic text-muted-foreground">
-                  No administrator remarks yet.
-                </span>
-              )}
-            </p>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-muted-foreground">Created</dt>
+                <dd className="font-mono text-xs text-foreground">
+                  {formatDateTime(request.createdAt)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-muted-foreground">Updated</dt>
+                <dd className="font-mono text-xs text-foreground">
+                  {formatDateTime(request.updatedAt)}
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Admin Controls */}
           {isAdmin && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="rounded-lg border border-border bg-surface p-5 space-y-3">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Administrator actions
+              </h2>
+              <div className="flex flex-col gap-2">
                 {allowedNext.map((nextStatus) => (
                   <Button
                     key={nextStatus}
                     size="sm"
                     variant={nextStatus === 'REJECTED' ? 'destructive' : 'default'}
+                    className="w-full justify-start"
                     onClick={() =>
                       setStatusDialog({ open: true, nextStatus, remarks: '' })
                     }
@@ -266,71 +293,33 @@ export default function RequestDetails() {
                   </Button>
                 ))}
                 {allowedNext.length === 0 && (
-                  <span className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Terminal status reached ({STATUS_CONFIG[request.status]?.label}).
-                  </span>
+                  </p>
                 )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-1 w-full justify-start"
+                  onClick={() => setVisibilityDialog(true)}
+                >
+                  {request.visibility === 'VISIBLE' ? (
+                    <>
+                      <EyeOff className="h-3.5 w-3.5" />
+                      Hide Request
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-3.5 w-3.5" />
+                      Make Visible
+                    </>
+                  )}
+                </Button>
               </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setVisibilityDialog(true)}
-              >
-                {request.visibility === 'VISIBLE' ? (
-                  <>
-                    <EyeOff className="h-4 w-4" />
-                    Hide Request
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-4 w-4" />
-                    Make Visible
-                  </>
-                )}
-              </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Status History Timeline */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Status History Timeline</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ol className="relative space-y-5 border-l border-border pl-6">
-            {(request.statusHistory || []).map((entry, idx) => (
-              <li key={idx} className="relative">
-                <span className="absolute -left-[29px] top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-primary" />
-                <div className="flex flex-wrap items-center gap-2">
-                  {entry.fromStatus ? (
-                    <>
-                      <StatusBadge status={entry.fromStatus} />
-                      <span className="text-xs text-muted-foreground">→</span>
-                    </>
-                  ) : null}
-                  <StatusBadge status={entry.toStatus} />
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {formatDateTime(entry.changedAt)}
-                  </span>
-                </div>
-                {entry.remarks && (
-                  <p className="mt-1.5 text-sm text-muted-foreground">
-                    {entry.remarks}
-                  </p>
-                )}
-                {entry.changedBy?.name && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    By {entry.changedBy.name} ({entry.changedBy.role})
-                  </p>
-                )}
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Status Transition Confirmation Dialog */}
       <Dialog

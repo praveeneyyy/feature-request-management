@@ -117,3 +117,4 @@ Import `postman/FeatureFlow.postman_collection.json` and `postman/Local.postman_
 - **Frontend (Vercel)**: Root directory `frontend`, build command `npm run build`, output `dist`, SPA rewrites configured in `frontend/vercel.json`.
 - **Backend (Render)**: Root directory `backend`, build `npm ci`, start `npm start`, configure env vars and `/health` check.
 - **Database (MongoDB Atlas)**: Provision cluster, least-privilege DB user, and IP allowlist. Note that cross-origin HttpOnly cookies require `NODE_ENV=production` (`Secure`, `SameSite=None`) and matching `CLIENT_URL`, or a same-site reverse proxy if third-party cookies are blocked by browsers.
+"# feature-request-management" 

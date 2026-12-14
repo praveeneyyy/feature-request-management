@@ -18,11 +18,12 @@ async function startServer() {
   validateEnv();
 
   try {
-    await connectDB();
-    console.log('MongoDB connected and indexes verified.');
+    const conn = await connectDB();
+    console.log('MongoDB connected successfully');
+    console.log(`Database: ${conn.name}`);
 
     const server = app.listen(PORT, () => {
-      console.log(`FeatureFlow API server running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
+      console.log(`Server running on port ${PORT}`);
     });
 
     const shutdown = async (signal) => {

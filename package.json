@@ -11,6 +11,7 @@
     "test": "npm run test --prefix backend && npm run test --prefix frontend"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "newman": "^6.2.3"
   }
 }

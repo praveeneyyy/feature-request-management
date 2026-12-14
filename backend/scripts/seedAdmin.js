@@ -21,9 +21,9 @@ async function seedAdmin() {
       if (existing.role !== 'ADMIN') {
         existing.role = 'ADMIN';
         await existing.save();
-        console.log(`Updated existing user (${email}) to ADMIN role.`);
+        console.log('Updated existing account to ADMIN role.');
       } else {
-        console.log(`Admin user (${email}) already exists.`);
+        console.log('Admin account already exists.');
       }
       return;
     }
@@ -35,7 +35,7 @@ async function seedAdmin() {
       role: 'ADMIN',
     });
 
-    console.log(`Admin user (${email}) seeded successfully.`);
+    console.log('Admin account seeded successfully.');
   } catch (err) {
     console.error('Failed to seed admin:', err.message);
     process.exitCode = 1;

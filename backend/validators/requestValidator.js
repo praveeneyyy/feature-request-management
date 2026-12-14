@@ -69,12 +69,26 @@ const updateRemarksSchema = z.object({
   params: z.object({
     id: objectIdSchema,
   }),
-  body: z.object({
-    remarks: z
-      .string({ required_error: 'Remarks are required' })
-      .trim()
-      .max(1000, 'Remarks must not exceed 1000 characters'),
-  }),
+  body: z
+    .object({
+      remarks: z
+        .string()
+        .trim()
+        .max(1000, 'Remarks must not exceed 1000 characters')
+        .optional(),
+      adminRemarks: z
+        .string()
+        .trim()
+        .max(1000, 'Remarks must not exceed 1000 characters')
+        .optional(),
+    })
+    .refine(
+      (data) => typeof data.remarks === 'string' || typeof data.adminRemarks === 'string',
+      { message: 'Remarks are required' }
+    )
+    .transform((data) => ({
+      remarks: data.remarks !== undefined ? data.remarks : data.adminRemarks,
+    })),
 });
 
 module.exports = {

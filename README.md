@@ -118,3 +118,8 @@ Import `postman/FeatureFlow.postman_collection.json` and `postman/Local.postman_
 - **Backend (Render)**: Root directory `backend`, build `npm ci`, start `npm start`, configure env vars and `/health` check.
 - **Database (MongoDB Atlas)**: Provision cluster, least-privilege DB user, and IP allowlist. Note that cross-origin HttpOnly cookies require `NODE_ENV=production` (`Secure`, `SameSite=None`) and matching `CLIENT_URL`, or a same-site reverse proxy if third-party cookies are blocked by browsers.
 "# feature-request-management" 
+
+
+## Maintenance and deployment status
+
+Frontend and backend remain separate under `frontend/` and `backend/`. Use their documented environment variables, MongoDB configuration and the included `postman/` collections; review `AUDIT.md` and `CHANGELOG.md` for historical verification. No connected Vercel/Render deployment was found. Do not treat historical reports as current end-to-end test results.
